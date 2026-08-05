@@ -9,8 +9,10 @@ const fetch = require('node-fetch');
 const http = require('http');
 const https = require('https');
 const URL = require('url');
+const path = require('path');
 const injector = require('./injector.js');
 const standaloneVersion = tizen.application.getAppInfo().version;
+const userScriptPath = path.resolve(__dirname, '../../dist/userScript.js');
 
 app.use((req, res, next) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -26,6 +28,10 @@ app.get('/tizentube/getState', (req, res) => {
     injector.canConnectToDaemon().then(r => {
         res.json(r);
     });
+});
+
+app.get('/tizentube/userScript.js', (req, res) => {
+    res.sendFile(userScriptPath);
 });
 
 app.get('/tizentube/debugger', (req, res) => {
@@ -141,7 +147,7 @@ app.all('*', (req, res) => {
                     if (req.url.indexOf('/tv') === 0 && req.url.indexOf('/tv_config') === -1) {
                         // Insert the userscript for TizenTube
                         text += `<script>window.__tizenTubeStandaloneVersion = ${JSON.stringify(standaloneVersion)};</script>`;
-                        text += `<script src="https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.js?ver=${Date.now()}"></script>`;
+                        text += `<script src="http://localhost:${PORT}/tizentube/userScript.js?ver=${Date.now()}"></script>`;
                     }
 
                     const proxyPrefix = `http://localhost:${PORT}/cors-bypass/`;

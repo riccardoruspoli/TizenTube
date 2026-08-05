@@ -3,6 +3,14 @@ const fs = require('fs');
 const path = require('path');
 
 async function build() {
+    const userScriptSource = path.join(__dirname, '..', '..', 'dist', 'userScript.js');
+    const standaloneDist = path.join(__dirname, '..', 'dist');
+    if (!fs.existsSync(userScriptSource)) {
+        throw new Error('Build mods/userScript.js before building the standalone service.');
+    }
+    if (!fs.existsSync(standaloneDist)) fs.mkdirSync(standaloneDist);
+    fs.copyFileSync(userScriptSource, path.join(standaloneDist, 'userScript.js'));
+
     const { code, assets } = await ncc(path.join(__dirname, 'index.js'), {
         minify: false
     });

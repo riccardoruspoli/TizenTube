@@ -17,7 +17,7 @@ function connectToDebugger(host, port, args) {
             client.Page.enable();
 
             client.on('Runtime.executionContextCreated', m => {
-                fetch('https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.js').then(res => res.text()).then(modFile => {
+                fetch('http://127.0.0.1:8099/tizentube/userScript.js').then(res => res.text()).then(modFile => {
                     client.Runtime.evaluate({
                         expression: `window.__tizenTubeStandaloneVersion = ${JSON.stringify(standaloneVersion)};\n${modFile}`,
                         contextId: m.context.id
