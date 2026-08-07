@@ -12,7 +12,7 @@ const URL = require('url');
 const path = require('path');
 const injector = require('./injector.js');
 const standaloneVersion = tizen.application.getAppInfo().version;
-const userScriptPath = path.resolve(__dirname, '../../dist/userScript.js');
+const userScriptPath = path.resolve(__dirname, 'userScript.js');
 
 app.use((req, res, next) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
