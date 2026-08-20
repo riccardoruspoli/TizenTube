@@ -1,0 +1,6 @@
+node_modules/
+dist/
+standalone/service/dist/
+*.wgt
+*.xml
+standalone/index.html
