@@ -59,7 +59,7 @@ function addListener() {
         .getElementById("container")
         .style.setProperty("opacity", "1", "important");
       if (
-        window.queuedVideos.videos.find(
+        window.queuedVideos.videos.some(
           (v) => v.contentId === videoData.video_id,
         )
       ) {

@@ -4,7 +4,10 @@ if (window.location.hostname === "localhost") {
 }
 import "./features/userAgentSpoofing.js";
 import "whatwg-fetch";
+import "core-js/es/array/includes";
+import "core-js/es/object/values";
 import "core-js/proposals/object-getownpropertydescriptors";
+import "core-js/es/string/replace-all";
 
 import "./translations/index.js";
 import "./domrect-polyfill";

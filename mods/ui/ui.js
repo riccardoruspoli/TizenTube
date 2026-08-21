@@ -44,15 +44,17 @@ function execute_once_dom_loaded() {
       window.tectonicConfig.featureSwitches.enableAnimations = true;
       window.tectonicConfig.featureSwitches.enableOnScrollLinearAnimation = true;
       window.tectonicConfig.featureSwitches.enableListAnimations = true;
-    } catch (e) {}
+    } catch {
+      console.warn("Failed to fix UI issues with tectonicConfig.");
+    }
   }
 
   // We handle key events ourselves.
   window.__spatialNavigation__.keyMode = "NONE";
 
-  var ARROW_KEY_CODE = { 37: "left", 38: "up", 39: "right", 40: "down" };
+  const ARROW_KEY_CODE = { 37: "left", 38: "up", 39: "right", 40: "down" };
 
-  var uiContainer = document.createElement("div");
+  const uiContainer = document.createElement("div");
   uiContainer.classList.add("ytaf-ui-container");
   uiContainer.style["display"] = "none";
   uiContainer.setAttribute("tabindex", 0);
@@ -127,9 +129,9 @@ function execute_once_dom_loaded() {
         configWrite("routeColor", evt.target.value);
         updateStyle();
       });
-  } catch (e) {}
+  } catch {}
 
-  var eventHandler = (evt) => {
+  const eventHandler = (evt) => {
     // We handle key events ourselves.
     if (configRead("enableScreenDimming")) {
       if (keyTimeout) {
@@ -235,6 +237,6 @@ function execute_once_dom_loaded() {
         childList: false,
         subtree: false,
       });
-    } catch (e) {}
+    } catch {}
   }
 }

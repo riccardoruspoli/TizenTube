@@ -9,7 +9,6 @@ import {
 } from "./ytUI.js";
 import qrcode from "qrcode-npm";
 import { t } from "i18next";
-import { getComprehensiveLanguageList } from "../features/moreSubtitles.js";
 import { getStandaloneVersion, moduleVersion } from "../version.js";
 
 const qrcodes = {};
@@ -550,18 +549,14 @@ export default function modernUI(update, parameters) {
             };
           }),
         },
-        window.h5vcc &&
-        window.h5vcc.tizentube &&
-        window.h5vcc.tizentube.SetFrameRate
+        window.h5vcc?.tizentube?.SetFrameRate
           ? {
               name: t("settings.options.videoPlayer.options.afr"),
               icon: "SLOW_MOTION_VIDEO",
               value: "autoFrameRate",
             }
           : null,
-        window.h5vcc &&
-        window.h5vcc.tizentube &&
-        window.h5vcc.tizentube.SetFrameRate
+        window.h5vcc?.tizentube?.SetFrameRate
           ? {
               name: t(
                 "settings.options.videoPlayer.options.afrPauseDuration.title",
@@ -707,9 +702,11 @@ export default function modernUI(update, parameters) {
                 ),
               },
               options: [10, 20, 30, 60, 120, 180, 240, 300].map((seconds) => {
+                const minutes = seconds / 60;
+                const minuteSuffix = minutes > 1 ? "s" : "";
                 const title =
                   seconds >= 60
-                    ? `${seconds / 60} minute${seconds / 60 > 1 ? "s" : ""}`
+                    ? `${minutes} minute${minuteSuffix}`
                     : `${seconds} seconds`;
                 return {
                   name: title,
@@ -991,7 +988,7 @@ export default function modernUI(update, parameters) {
         },
       ],
     },
-    window.h5vcc && window.h5vcc.tizentube
+    window.h5vcc?.tizentube
       ? {
           name: t("settings.options.updater.title"),
           icon: "SYSTEM_UPDATE",
@@ -1033,17 +1030,16 @@ export default function modernUI(update, parameters) {
   for (const setting of settings) {
     if (!setting) continue;
     const currentVal = setting.value ? configRead(setting.value) : null;
+    let secondaryIcon = "CHEVRON_RIGHT";
+    if (currentVal !== null) {
+      secondaryIcon = currentVal ? "CHECK_BOX" : "CHECK_BOX_OUTLINE_BLANK";
+    }
     buttons.push(
       buttonItem(
         { title: setting.name, subtitle: setting.subtitle },
         {
           icon: setting.icon ? setting.icon : "CHEVRON_DOWN",
-          secondaryIcon:
-            currentVal === null
-              ? "CHEVRON_RIGHT"
-              : currentVal
-                ? "CHECK_BOX"
-                : "CHECK_BOX_OUTLINE_BLANK",
+          secondaryIcon,
         },
         currentVal !== null
           ? [
@@ -1173,96 +1169,98 @@ export function optionShow(parameters, update) {
         continue;
       }
       const isRadioChoice = option.key !== null && option.key !== undefined;
+      const optionValue = isRadioChoice ? option.key : option.value;
       const currentVal =
-        option.value === null
-          ? undefined
-          : configRead(isRadioChoice ? option.key : option.value);
+        option.value === null ? undefined : configRead(optionValue);
+      let secondaryIcon;
+      if (isRadioChoice) {
+        secondaryIcon =
+          currentVal === option.value
+            ? "RADIO_BUTTON_CHECKED"
+            : "RADIO_BUTTON_UNCHECKED";
+      } else if (option.value === null) {
+        secondaryIcon = "CHEVRON_RIGHT";
+      } else {
+        secondaryIcon = currentVal ? "CHECK_BOX" : "CHECK_BOX_OUTLINE_BLANK";
+      }
+      let actions;
+      if (option.value === null) {
+        actions = [
+          {
+            customAction: {
+              action: "OPTIONS_SHOW",
+              parameters: {
+                options: option.options,
+                selectedIndex: 0,
+                update: option.options?.title ? "customUI" : false,
+                menuId: option.menuId,
+                arrayToEdit: option.arrayToEdit,
+                menuHeader: option.menuHeader,
+              },
+            },
+          },
+        ];
+      } else if (isRadioChoice) {
+        actions = [
+          {
+            setClientSettingEndpoint: {
+              settingDatas: [
+                {
+                  clientSettingEnum: { item: option.key },
+                  stringValue: option.value,
+                },
+              ],
+            },
+          },
+          {
+            customAction: {
+              action: "OPTIONS_SHOW",
+              parameters: {
+                options: parameters.options,
+                selectedIndex: index,
+                update: parameters.options?.title ? "customUI" : true,
+                menuId: parameters.menuId,
+                arrayToEdit: parameters.arrayToEdit,
+                menuHeader: parameters.menuHeader,
+              },
+            },
+          },
+        ];
+      } else {
+        actions = [
+          {
+            setClientSettingEndpoint: {
+              settingDatas: [
+                {
+                  clientSettingEnum: { item: option.value },
+                  boolValue: !currentVal,
+                },
+              ],
+            },
+          },
+          {
+            customAction: {
+              action: "OPTIONS_SHOW",
+              parameters: {
+                options: parameters.options,
+                selectedIndex: index,
+                update: parameters.options?.title ? "customUI" : true,
+                menuId: parameters.menuId,
+                arrayToEdit: parameters.arrayToEdit,
+                menuHeader: parameters.menuHeader,
+              },
+            },
+          },
+        ];
+      }
       buttons.push(
         buttonItem(
           { title: option.name, subtitle: option.subtitle },
           {
             icon: option.icon ? option.icon : "CHEVRON_DOWN",
-            secondaryIcon: isRadioChoice
-              ? currentVal === option.value
-                ? "RADIO_BUTTON_CHECKED"
-                : "RADIO_BUTTON_UNCHECKED"
-              : option.value === null
-                ? "CHEVRON_RIGHT"
-                : currentVal
-                  ? "CHECK_BOX"
-                  : "CHECK_BOX_OUTLINE_BLANK",
+            secondaryIcon,
           },
-          option.value === null
-            ? [
-                {
-                  customAction: {
-                    action: "OPTIONS_SHOW",
-                    parameters: {
-                      options: option.options,
-                      selectedIndex: 0,
-                      update: option.options?.title ? "customUI" : false,
-                      menuId: option.menuId,
-                      arrayToEdit: option.arrayToEdit,
-                      menuHeader: option.menuHeader,
-                    },
-                  },
-                },
-              ]
-            : option.key !== null && option.key !== undefined
-              ? [
-                  {
-                    setClientSettingEndpoint: {
-                      settingDatas: [
-                        {
-                          clientSettingEnum: {
-                            item: option.key,
-                          },
-                          stringValue: option.value,
-                        },
-                      ],
-                    },
-                  },
-                  {
-                    customAction: {
-                      action: "OPTIONS_SHOW",
-                      parameters: {
-                        options: parameters.options,
-                        selectedIndex: index,
-                        update: parameters.options?.title ? "customUI" : true,
-                        menuId: parameters.menuId,
-                        arrayToEdit: parameters.arrayToEdit,
-                        menuHeader: parameters.menuHeader,
-                      },
-                    },
-                  },
-                ]
-              : [
-                  {
-                    setClientSettingEndpoint: {
-                      settingDatas: [
-                        {
-                          clientSettingEnum: {
-                            item: option.value,
-                          },
-                          boolValue: !currentVal,
-                        },
-                      ],
-                    },
-                  },
-                  {
-                    customAction: {
-                      action: "OPTIONS_SHOW",
-                      parameters: {
-                        options: parameters.options,
-                        selectedIndex: index,
-                        update: parameters.options?.title ? "customUI" : true,
-                        menuId: parameters.menuId,
-                        arrayToEdit: parameters.arrayToEdit,
-                        menuHeader: parameters.menuHeader,
-                      },
-                    },
-                  },
-                ],
+          actions,
         ),
       );
       index++;

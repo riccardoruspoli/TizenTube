@@ -31,7 +31,7 @@ function redirectUrl(originalUrl) {
   return originalUrl;
 }
 
-export default function () {
+export default function standaloneUserscript() {
   const originalFetch = window.fetch;
   if (originalFetch) {
     window.fetch = function (input, init) {
@@ -49,7 +49,7 @@ export default function () {
       }
 
       if (isRequestObject) {
-        if (input.method === "POST" && targetUrl.indexOf("localhost") !== -1) {
+        if (input.method === "POST" && targetUrl.includes("localhost")) {
           const modifiedOptions = {
             method: input.method,
             headers: new Headers(input.headers),
@@ -58,7 +58,6 @@ export default function () {
           };
 
           if (input.body && !input.bodyUsed) {
-            const requestClone = input.clone();
             return input
               .clone()
               .arrayBuffer()
@@ -71,8 +70,6 @@ export default function () {
 
           return originalFetch(targetUrl, modifiedOptions);
         }
-
-        input = new Request(targetUrl, input);
       }
 
       return originalFetch.apply(this, [targetUrl, init]);

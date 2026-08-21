@@ -9,11 +9,11 @@
   }
 
   function different(u, v) {
-    return u !== v && !(isNaN(u) && isNaN(v));
+    return u !== v && !(Number.isNaN(u) && Number.isNaN(v));
   }
 
   function DOMRect(xArg, yArg, wArg, hArg) {
-    var x, y, width, height, left, right, top, bottom;
+    let x, y, width, height, left, right, top, bottom;
 
     x = number(xArg);
     y = number(yArg);

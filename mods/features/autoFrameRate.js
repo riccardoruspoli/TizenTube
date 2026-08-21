@@ -7,20 +7,18 @@ function attachToVideoPlayer() {
 
   player.addEventListener("onPlaybackStartExternal", () => {
     try {
-      if (window.location.href.indexOf("watch") === -1) return;
+      if (!window.location.href.includes("watch")) return;
       const statsForNerds = player.getStatsForNerds();
 
-      const resolutionMatch =
-        statsForNerds.resolution.match(/(\d+)x(\d+)@([\d.]+)/);
+      const resolutionParts = statsForNerds.resolution.split("@");
       const pauseFor = configRead("autoFrameRatePauseVideoFor");
 
-      if (resolutionMatch) {
-        const fps = resolutionMatch[3];
+      if (resolutionParts.length === 2 && resolutionParts[0].includes("x")) {
+        const fps = Number.parseFloat(resolutionParts[1]);
+        if (Number.isNaN(fps)) return;
         if (
           configRead("autoFrameRate") &&
-          window.h5vcc &&
-          window.h5vcc.tizentube &&
-          window.h5vcc.tizentube.SetFrameRate
+          window.h5vcc?.tizentube?.SetFrameRate
         ) {
           if (pauseFor > 0) {
             video.pause();
@@ -28,7 +26,7 @@ function attachToVideoPlayer() {
               video.play();
             }, pauseFor);
           }
-          window.h5vcc.tizentube.SetFrameRate(parseFloat(fps));
+          window.h5vcc.tizentube.SetFrameRate(fps);
         }
       }
     } catch (e) {
@@ -40,9 +38,7 @@ function attachToVideoPlayer() {
     if (window.location.href.indexOf("watch") > 0) {
       if (
         configRead("autoFrameRate") &&
-        window.h5vcc &&
-        window.h5vcc.tizentube &&
-        window.h5vcc.tizentube.SetFrameRate
+        window.h5vcc?.tizentube?.SetFrameRate
       ) {
         window.h5vcc.tizentube.SetFrameRate(0);
       }

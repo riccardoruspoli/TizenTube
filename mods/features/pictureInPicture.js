@@ -6,7 +6,7 @@ window.isPipPlaying = false;
 let PlayerService = null;
 
 function pipLoad() {
-  const mappings = Object.values(window._yttv).find((a) => a && a.mappings);
+  const mappings = Object.values(window._yttv).find((a) => a?.mappings);
   PlayerService = mappings.get("PlayerService");
   const PlaybackPreviewService = mappings.get("PlaybackPreviewService");
   const PlaybackPreviewServiceStart = PlaybackPreviewService.start;
@@ -124,7 +124,7 @@ const observerPipEnter = new MutationObserver(() => {
         const iconClassToBeRemoved = iconClassNames.get("MICROPHONE_ON");
         const iconClearCookiesClass = iconClassNames.get("CLEAR_COOKIES");
         const pipButton = document.createElement("ytlr-search-voice");
-        for (let i = 0; i < voiceButton.classList.length; i++) {
+        for (const element of voiceButton.classList) {
           if (originalClasses.ytlrSearchVoice.length === 0) {
             originalClasses.ytlrSearchVoice.length =
               voiceButton.classList.length;
@@ -140,23 +140,17 @@ const observerPipEnter = new MutationObserver(() => {
             break;
           }
 
-          if (
-            !originalClasses.ytlrSearchVoice.classes.includes(
-              voiceButton.classList[i],
-            )
-          )
-            originalClasses.ytlrSearchVoice.classes.push(
-              voiceButton.classList[i],
-            );
+          if (!originalClasses.ytlrSearchVoice.classes.includes(element))
+            originalClasses.ytlrSearchVoice.classes.push(element);
 
-          pipButton.classList.add(voiceButton.classList[i]);
+          pipButton.classList.add(element);
         }
         pipButton.style.left = "10.25em";
         pipButton.id = "tt-pip-button";
         const pipButtonMicButton = document.createElement(
           "ytlr-search-voice-mic-button",
         );
-        for (let i = 0; i < voiceButton.children[0].classList.length; i++) {
+        for (const element of voiceButton.children[0].classList) {
           if (originalClasses.ytlrSearchVoiceMicButton.length === 0) {
             originalClasses.ytlrSearchVoiceMicButton.length =
               voiceButton.children[0].classList.length;
@@ -174,27 +168,15 @@ const observerPipEnter = new MutationObserver(() => {
           }
 
           if (
-            !originalClasses.ytlrSearchVoiceMicButton.classes.includes(
-              voiceButton.children[0].classList[i],
-            )
+            !originalClasses.ytlrSearchVoiceMicButton.classes.includes(element)
           )
-            originalClasses.ytlrSearchVoiceMicButton.classes.push(
-              voiceButton.children[0].classList[i],
-            );
+            originalClasses.ytlrSearchVoiceMicButton.classes.push(element);
 
-          pipButtonMicButton.classList.add(
-            voiceButton.children[0].classList[i],
-          );
+          pipButtonMicButton.classList.add(element);
         }
         const pipIcon = document.createElement("yt-icon");
-        for (
-          let i = 0;
-          i < voiceButton.children[0].children[0].classList.length;
-          i++
-        ) {
-          pipIcon.classList.add(
-            voiceButton.children[0].children[0].classList[i],
-          );
+        for (const element of voiceButton.children[0].children[0].classList) {
+          pipIcon.classList.add(element);
         }
         pipIcon.classList.remove(iconClassToBeRemoved);
         pipIcon.classList.add(iconClearCookiesClass);

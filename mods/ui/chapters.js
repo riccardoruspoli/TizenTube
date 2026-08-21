@@ -3,16 +3,16 @@ function parseTimestamps(input) {
   var result = [];
   var timestampRegex = /^\d+:\d{2}/;
 
-  for (var i = 0; i < lines.length; i++) {
-    var line = lines[i];
+  for (const element of lines) {
+    var line = element;
     var match = line.match(timestampRegex);
     if (match) {
       var timePart = match[0];
       var parts = line.split(" ");
       parts.shift();
       var timeParts = timePart.split(":");
-      var minutes = parseInt(timeParts[0], 10);
-      var seconds = parseInt(timeParts[1], 10);
+      var minutes = Number.parseInt(timeParts[0], 10);
+      var seconds = Number.parseInt(timeParts[1], 10);
       var milliseconds = (minutes * 60 + seconds) * 1000;
       var name = parts.join(" ");
       result.push({ time: milliseconds, name: name });

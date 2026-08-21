@@ -19,6 +19,16 @@ TV_CONNECTED=false
 FORWARD_ACTIVE=false
 CLEANED_UP=false
 
+stop_app() {
+    if sdb -s "$TV_SERIAL" shell 0 app_launcher -k "$APP_ID"; then
+        printf 'Richiesta di chiusura inviata a %s.\n' "$APP_ID"
+        return 0
+    fi
+
+    printf 'Impossibile inviare la richiesta di chiusura a %s.\n' "$APP_ID" >&2
+    return 1
+}
+
 cleanup() {
     if [[ "$CLEANED_UP" == true ]]; then
         return
@@ -40,8 +50,7 @@ cleanup() {
     fi
 
     if [[ "$TV_CONNECTED" == true ]]; then
-        sdb -s "$TV_SERIAL" shell 0 app_launcher -k "$APP_ID" >/dev/null 2>&1 || true
-        printf 'Applicazione chiusa.\n'
+        stop_app || true
     fi
 
     if [[ -n "$DEBUG_LOG" && -f "$DEBUG_LOG" ]]; then
@@ -103,16 +112,6 @@ log "Build standalone service"
         const fs = require("fs");
         const bundlePath = process.argv[1];
         let bundle = fs.readFileSync(bundlePath, "utf8");
-        const routeAnchor = "app.get(\047/tizentube/getState\047";
-        const routeDeclaration = "app.get(\047/tizentube/userScript.js\047";
-        const localRoute = "app.get(\047/tizentube/userScript.js\047, (req, res) => res.sendFile(__dirname + \047/userScript.js\047));\\n\\n";
-
-        if (!bundle.includes(routeDeclaration)) {
-            if (!bundle.includes(routeAnchor)) {
-                throw new Error("Unable to find the standalone service route anchor.");
-            }
-            bundle = bundle.replace(routeAnchor, localRoute + routeAnchor);
-        }
 
         bundle = bundle.replaceAll(
             "https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.js",
@@ -139,7 +138,7 @@ log "Installazione tramite Tizen CLI"
 tizen install -n "$(basename "$WGT")" -s "$TV_SERIAL" -- "$OUT_DIR"
 
 log "Chiusura dell'eventuale istanza attiva"
-sdb -s "$TV_SERIAL" shell 0 app_launcher -k "$APP_ID" || true
+stop_app || true
 
 log "Avvio in debug"
 DEBUG_LOG="$(mktemp /private/tmp/tizentube-debug.XXXXXX)"
@@ -164,10 +163,9 @@ if [[ ! "$DEBUG_PORT" =~ ^[0-9]+$ ]] || (( DEBUG_PORT < 1 || DEBUG_PORT > 65535 
     fail "porta debug non ricevuta entro 60 secondi"
 fi
 
-sleep 1
-kill "$DEBUG_PID" 2>/dev/null || true
-wait "$DEBUG_PID" 2>/dev/null || true
-DEBUG_PID=""
+# Keep the SDB debug session alive until cleanup.  Besides providing the debug
+# port, it owns the debug launch; terminating it immediately leaves only the
+# best-effort app_launcher stop request at the end of the script.
 
 log "Forward localhost:$LOCAL_DEBUG_PORT -> TV:$DEBUG_PORT"
 sdb -s "$TV_SERIAL" forward --remove "tcp:$LOCAL_DEBUG_PORT" >/dev/null 2>&1 || true
@@ -180,5 +178,8 @@ printf 'WGT: %s\n' "$WGT"
 printf 'Inspector: http://127.0.0.1:%s\n' "$LOCAL_DEBUG_PORT"
 printf 'Esegui ora i controlli sulla TV o tramite inspector.\n'
 read -r -p "Premi Invio quando hai finito per chiudere app, forward e connessione SDB... "
+
+log "Chiusura dell'applicazione di debug"
+stop_app || true
 
 log "Controlli terminati"

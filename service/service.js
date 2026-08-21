@@ -3,6 +3,7 @@ const express = require("express");
 const cors = require("cors");
 const uuid = require("uuid");
 const app = express();
+app.disable("x-powered-by");
 
 const corsOptions = {
   origin: "*",
@@ -68,7 +69,7 @@ const dialServer = new dial.Server({
           const key = parts[0];
           const value = parts[1];
 
-          if (typeof value !== "undefined") {
+          if (value !== undefined) {
             acc[key] = value;
           } else {
             acc[key] = "";
@@ -106,7 +107,7 @@ const dialServer = new dial.Server({
 setInterval(() => {
   tizen.application.getAppsContext((appsContext) => {
     const tbPackageId = tizen.application.getAppInfo().packageId;
-    const app = appsContext.find(
+    const app = appsContext.some(
       (app) =>
         app.appId ===
         `${tbPackageId}.${global.isTizenTube ? "TizenTubeStandalone" : "TizenBrewStandalone"}`,

@@ -150,7 +150,7 @@ function buttonItem(title, icon, commands) {
     };
   }
 
-  if (icon && icon.secondaryIcon) {
+  if (icon?.secondaryIcon) {
     button.compactLinkRenderer.secondaryIcon = {
       iconType: icon.secondaryIcon,
     };

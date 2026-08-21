@@ -66,7 +66,7 @@ class PreferredQualityHandler {
       this.#hasAppliedQuality = false;
     }
 
-    const isShorts = Object.values(this.#player.getVideoStats()).find(
+    const isShorts = Object.values(this.#player.getVideoStats()).some(
       (a) => a && a === "shortspage",
     );
     if (state?.isPlaying && !this.#hasAppliedQuality && !isShorts) {
@@ -95,7 +95,7 @@ class PreferredQualityHandler {
     const availableQualities = this.#player.getAvailableQualityData();
     if (!availableQualities?.length) return "highres";
 
-    const getQualityValue = (label) => parseInt(label, 10) || 0;
+    const getQualityValue = (label) => Number.parseInt(label, 10) || 0;
     const targetValue = getQualityValue(preference);
 
     const match = availableQualities.find(

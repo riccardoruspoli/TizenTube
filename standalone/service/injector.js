@@ -6,7 +6,7 @@ const fetch = require("node-fetch");
 
 const standaloneVersion = tizen.application.getAppInfo().version;
 
-var isConnecting = false;
+let isConnecting = false;
 const isTizen3 = tizen.systeminfo
   .getCapability("http://tizen.org/feature/platform.version")
   .startsWith("3.0");
@@ -36,8 +36,9 @@ function connectToDebugger(host, port, args) {
             });
         });
 
+        const argsSuffix = args ? `&${args}` : "";
         client.Page.navigate({
-          url: `https://youtube.com/tv?additionalDataUrl=http%3A%2F%2Flocalhost%3A8085%2Fdial%2Fapps%2FYouTube${args ? `&${args}` : ""}`,
+          url: `https://youtube.com/tv?additionalDataUrl=http%3A%2F%2Flocalhost%3A8085%2Fdial%2Fapps%2FYouTube${argsSuffix}`,
         });
 
         client.Page.setBypassCSP({ enabled: true });

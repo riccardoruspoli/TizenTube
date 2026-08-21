@@ -16,7 +16,7 @@ export function extractAssignedFunctions(code) {
       tolerant: true,
       sourceType: "script",
     });
-  } catch (e1) {
+  } catch (e) {
     try {
       const wrapped = "(" + code + ")";
       ast = esprima.parse(wrapped, {
@@ -25,14 +25,14 @@ export function extractAssignedFunctions(code) {
         sourceType: "script",
       });
       wrapOffset = 1;
-    } catch (e2) {
+    } catch {
       try {
         ast = esprima.parse(code, {
           range: true,
           tolerant: true,
           sourceType: "module",
         });
-      } catch (e3) {
+      } catch {
         try {
           const wrapped2 = "(" + code + ")";
           ast = esprima.parse(wrapped2, {
@@ -41,8 +41,8 @@ export function extractAssignedFunctions(code) {
             sourceType: "module",
           });
           wrapOffset = 1;
-        } catch (e4) {
-          throw e1;
+        } catch {
+          throw e;
         }
       }
     }
@@ -54,7 +54,7 @@ export function extractAssignedFunctions(code) {
     enter: function (node) {
       if (node.type !== "AssignmentExpression") return;
       const rhs = node.right;
-      if (!rhs || !rhs.range) return;
+      if (!rhs?.range) return;
       const rhsSrc = original.slice(
         rhs.range[0] - wrapOffset,
         rhs.range[1] - wrapOffset,
@@ -63,14 +63,13 @@ export function extractAssignedFunctions(code) {
 
       if (
         rhs.type === "CallExpression" &&
-        rhs.callee &&
-        rhs.callee.type === "FunctionExpression" &&
+        rhs.callee?.type === "FunctionExpression" &&
         rhs.callee.body
       ) {
         let stm = rhs.callee.body.body || [];
-        for (let i = 0; i < stm.length; i++) {
-          let s = stm[i];
-          if (s.type === "ReturnStatement" && s.argument && s.argument.range) {
+        for (const element of stm) {
+          let s = element;
+          if (s.type === "ReturnStatement" && s.argument?.range) {
             inner = original.slice(
               s.argument.range[0] - wrapOffset,
               s.argument.range[1] - wrapOffset,
@@ -86,13 +85,12 @@ export function extractAssignedFunctions(code) {
       }
 
       out.push({
-        left:
-          node.left && node.left.range
-            ? original.slice(
-                node.left.range[0] - wrapOffset,
-                node.left.range[1] - wrapOffset,
-              )
-            : null,
+        left: node.left?.range
+          ? original.slice(
+              node.left.range[0] - wrapOffset,
+              node.left.range[1] - wrapOffset,
+            )
+          : null,
         rhs: rhsSrc,
         returned: inner,
       });

@@ -52,7 +52,12 @@ function toggleClock(value) {
       hours = hours.toString().padStart(2, "0");
       const minutes = now.getMinutes().toString().padStart(2, "0");
       const seconds = now.getSeconds().toString().padStart(2, "0");
-      actualClock.textContent = `${hours}:${minutes}${secondsEnabled ? `:${seconds}` : ""}${is12HourFormat ? (now.getHours() >= 12 ? " PM" : " AM") : ""}`;
+      const secondsSuffix = secondsEnabled ? `:${seconds}` : "";
+      let periodSuffix = "";
+      if (is12HourFormat) {
+        periodSuffix = now.getHours() >= 12 ? " PM" : " AM";
+      }
+      actualClock.textContent = `${hours}:${minutes}${secondsSuffix}${periodSuffix}`;
     }
 
     updateClock();

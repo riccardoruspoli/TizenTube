@@ -1,4 +1,4 @@
-import sha256 from "../tiny-sha256.js";
+import sha256 from "tiny-sha256";
 import { configRead } from "../config.js";
 import { showToast } from "../ui/ytUI.js";
 import { t } from "i18next";
@@ -96,7 +96,7 @@ class SponsorBlockHandler {
 
     const result = results.find((v) => v.videoID === this.videoID);
 
-    if (!result || !result.segments || !result.segments.length) {
+    if (!result?.segments?.length) {
       return;
     }
 
@@ -175,7 +175,7 @@ class SponsorBlockHandler {
       return;
     }
 
-    if (!this.video || !this.video.duration) {
+    if (!this.video?.duration) {
       return;
     }
 
@@ -199,8 +199,8 @@ class SponsorBlockHandler {
     this.segmentsoverlay.style.setProperty("left", "4rem", "important");
     const sliderRect = slider.getBoundingClientRect();
     if (!slider.classList.contains("ytLrProgressBarSlider")) {
-      for (let i = 0; i < slider.classList.length; i++) {
-        this.segmentsoverlay.classList.add(slider.classList[i]);
+      for (const element of slider.classList) {
+        this.segmentsoverlay.classList.add(element);
       }
       this.segmentsoverlay.style.setProperty(
         "height",
@@ -430,9 +430,7 @@ window.addEventListener(
     const newURL = new URL(location.hash.substring(1), location.href);
     // A hack, but it works, so...
     const videoID = newURL.search.replace("?v=", "").split("&")[0];
-    const needsReload =
-      videoID &&
-      (!window.sponsorblock || window.sponsorblock.videoID != videoID);
+    const needsReload = videoID && window.sponsorblock?.videoID != videoID;
 
     if (needsReload) {
       if (window.sponsorblock) {
@@ -447,7 +445,6 @@ window.addEventListener(
       if (configRead("enableSponsorBlock")) {
         window.sponsorblock = new SponsorBlockHandler(videoID);
         window.sponsorblock.init();
-      } else {
       }
     }
   },

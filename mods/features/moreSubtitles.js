@@ -104,7 +104,7 @@ export function getComprehensiveLanguageList() {
       }
     });
     return map;
-  } catch (e) {
+  } catch {
     const fallback = {};
     LANGUAGE_CODES.forEach((c) => (fallback[c] = c));
     return fallback;
@@ -148,7 +148,7 @@ let isPatched = false;
 function getUserCountryCode() {
   try {
     // Always use window.yt.config_.GL as primary source
-    if (window.yt && window.yt.config_ && window.yt.config_.GL) {
+    if (window.yt?.config_?.GL) {
       return window.yt.config_.GL;
     }
 
@@ -168,11 +168,11 @@ function getUserCountryCode() {
 // Function to check if language already exists in the menu
 function languageExistsInMenu(items, languageCode, languageName) {
   return items.some((item) => {
-    if (item.compactLinkRenderer && item.compactLinkRenderer.serviceEndpoint) {
+    if (item.compactLinkRenderer?.serviceEndpoint) {
       const commands =
         item.compactLinkRenderer.serviceEndpoint.commandExecutorCommand
           ?.commands;
-      if (commands && commands[0] && commands[0].selectSubtitlesTrackCommand) {
+      if (commands?.[0]?.selectSubtitlesTrackCommand) {
         const translationLang =
           commands[0].selectSubtitlesTrackCommand.translationLanguage;
         return (
@@ -224,11 +224,11 @@ function getExistingLanguages(items) {
   const existingLanguages = new Set();
 
   items.forEach((item) => {
-    if (item.compactLinkRenderer && item.compactLinkRenderer.serviceEndpoint) {
+    if (item.compactLinkRenderer?.serviceEndpoint) {
       const commands =
         item.compactLinkRenderer.serviceEndpoint.commandExecutorCommand
           ?.commands;
-      if (commands && commands[0] && commands[0].selectSubtitlesTrackCommand) {
+      if (commands?.[0]?.selectSubtitlesTrackCommand) {
         const translationLang =
           commands[0].selectSubtitlesTrackCommand.translationLanguage;
         if (translationLang) {
@@ -263,8 +263,7 @@ function patchSubtitleMenu() {
   // Always patch if possible - settings will be checked dynamically
   if (!window._yttv) return setTimeout(patchSubtitleMenu, 250);
   const yttvInstance = Object.values(window._yttv).find(
-    (obj) =>
-      obj && obj.instance && typeof obj.instance.resolveCommand === "function",
+    (obj) => obj?.instance && typeof obj.instance.resolveCommand === "function",
   );
 
   if (
@@ -350,7 +349,6 @@ function patchSubtitleMenu() {
               existingLanguages.add(userLanguage.code);
               existingLanguages.add(userLanguage.name);
             }
-          } else {
           }
         } else {
           console.warn(
@@ -376,7 +374,6 @@ function patchSubtitleMenu() {
           missingLanguages.forEach(([code, name]) => {
             items.push(createLanguageOption(code, name));
           });
-        } else {
         }
       }
     }

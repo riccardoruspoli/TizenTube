@@ -71,7 +71,7 @@ if (
   }
 
   const randomProfile =
-    deviceProfiles[Math.floor(Math.random() * deviceProfiles.length)];
+    deviceProfiles[Math.floor(Math.random() * deviceProfiles.length)]; // NOSONAR: this selects a cosmetic User-Agent profile, never a secret.
   const spoofedUserAgent = generateUserAgent(randomProfile);
   localStorage.setItem("userAgent", spoofedUserAgent);
   window.h5vcc.tizentube.SetUserAgent(spoofedUserAgent);

@@ -10,24 +10,8 @@ export default function resolveCommand(cmd, _) {
   // Because the client might change, we should find it first.
 
   for (const key in window._yttv) {
-    if (
-      window._yttv[key] &&
-      window._yttv[key].instance &&
-      window._yttv[key].instance.resolveCommand
-    ) {
+    if (window._yttv[key]?.instance?.resolveCommand) {
       return window._yttv[key].instance.resolveCommand(cmd, _);
-    }
-  }
-}
-
-export function findFunction(funcName) {
-  for (const key in window._yttv) {
-    if (
-      window._yttv[key] &&
-      window._yttv[key][funcName] &&
-      typeof window._yttv[key][funcName] === "function"
-    ) {
-      return window._yttv[key][funcName];
     }
   }
 }
@@ -36,11 +20,7 @@ export function findFunction(funcName) {
 
 export function patchResolveCommand() {
   for (const key in window._yttv) {
-    if (
-      window._yttv[key] &&
-      window._yttv[key].instance &&
-      window._yttv[key].instance.resolveCommand
-    ) {
+    if (window._yttv[key]?.instance?.resolveCommand) {
       const ogResolve = window._yttv[key].instance.resolveCommand;
       window._yttv[key].instance.resolveCommand = function (cmd, _) {
         if (cmd.setClientSettingEndpoint) {
@@ -137,10 +117,7 @@ export function patchResolveCommand() {
           );
 
           if (
-            window.h5vcc &&
-            window.h5vcc.tizentube &&
-            window.h5vcc.tizentube.HasSystemFeature &&
-            window.h5vcc.tizentube.HasSystemFeature(
+            window.h5vcc?.tizentube?.HasSystemFeature?.(
               "android.software.picture_in_picture",
             )
           ) {
@@ -172,7 +149,7 @@ export function patchResolveCommand() {
         if (cmd.customAction)
           return window._yttv[key].instance.resolveCommand(cmd, _);
 
-        if (cmd.commandExecutorCommand && cmd.commandExecutorCommand.commands) {
+        if (cmd.commandExecutorCommand?.commands) {
           for (const command of cmd.commandExecutorCommand.commands) {
             if (command.customAction) {
               customAction(
@@ -230,7 +207,7 @@ function customAction(action, parameters) {
     case "OPTIONS_SHOW":
       optionShow(parameters, parameters.update);
       break;
-    case "SKIP":
+    case "SKIP": {
       const kE = document.createEvent("Event");
       kE.initEvent("keydown", true, true);
       kE.keyCode = 27;
@@ -239,6 +216,7 @@ function customAction(action, parameters) {
 
       document.querySelector("video").currentTime = parameters.time;
       break;
+    }
     case "TT_SETTINGS_SHOW":
       modernUI();
       break;
@@ -252,10 +230,11 @@ function customAction(action, parameters) {
       window.h5vcc.tizentube.InstallAppFromURL(parameters);
       showToast("TizenTube Update", "Downloading update, please wait...");
       break;
-    case "SET_PLAYER_SPEED":
+    case "SET_PLAYER_SPEED": {
       const speed = Number(parameters);
       document.querySelector("video").playbackRate = speed;
       break;
+    }
     case "ENTER_MP":
       enablePip();
       break;

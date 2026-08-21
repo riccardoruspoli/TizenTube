@@ -5,7 +5,6 @@ import {
   showModal,
   showToast,
   overlayPanelItemListRenderer,
-  scrollPaneRenderer,
   overlayMessageRenderer,
 } from "../ui/ytUI.js";
 import { configRead } from "../config.js";
@@ -13,10 +12,12 @@ import { configRead } from "../config.js";
 // If TizenTube is not running on Cobalt, do nothing
 // Add a timeout since reloading the home page while the updater pop up is shown causes the pop up to instantly disappear.
 setTimeout(() => {
-  if (window.h5vcc && window.h5vcc.tizentube && configRead("enableUpdater")) {
+  if (window.h5vcc?.tizentube && configRead("enableUpdater")) {
     const currentEpoch = Math.floor(Date.now() / 1000);
-    if (configRead("dontCheckUpdateUntil") > currentEpoch) {
-    } else checkForUpdates();
+
+    if (configRead("dontCheckUpdateUntil") <= currentEpoch) {
+      checkForUpdates();
+    }
   }
 }, 2500);
 
@@ -107,8 +108,7 @@ function checkForUpdates(showNoUpdateToast) {
         ];
 
         // Add an empty message so the CSS doesn't get screwed after user input
-        buttons.push(overlayMessageRenderer(" "));
-        buttons.push(overlayMessageRenderer(msg));
+        buttons.push(overlayMessageRenderer(" "), overlayMessageRenderer(msg));
 
         showModal(
           {
@@ -119,14 +119,12 @@ function checkForUpdates(showNoUpdateToast) {
           "tt-update-modal",
           false,
         );
-      } else {
-        if (showNoUpdateToast) {
-          showToast(
-            "TizenTube is up to date",
-            `You are using the latest version (${currentAppVersion}) of TizenTube Cobalt.`,
-            null,
-          );
-        }
+      } else if (showNoUpdateToast) {
+        showToast(
+          "TizenTube is up to date",
+          `You are using the latest version (${currentAppVersion}) of TizenTube Cobalt.`,
+          null,
+        );
       }
     })
     .catch((error) => {
